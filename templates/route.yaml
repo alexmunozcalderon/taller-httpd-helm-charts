@@ -1,0 +1,24 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: {{ include "taller-helm-charts.fullname" . }}
+  labels:
+    {{- include "taller-helm-charts.labels" . | nindent 4 }}
+spec:
+  # El filtro 'quote' asegura que si el host está vacío, Helm imprima ''
+  host: {{ .Values.route.host | quote }}
+  port:
+    targetPort: {{ .Values.route.targetPort }}
+  to:
+    kind: Service
+    # Apunta dinámicamente al Service que tiene el mismo nombre de la app
+    name: {{ include "taller-helm-charts.fullname" . }}
+    weight: {{ .Values.route.weight }}
+  
+  # Bloque condicional: Solo se renderiza si tls.enabled es true en los values
+  {{- if .Values.route.tls.enabled }}
+  tls:
+    termination: {{ .Values.route.tls.termination }}
+  {{- end }}
+  
+  wildcardPolicy: {{ .Values.route.wildcardPolicy }}
